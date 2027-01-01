@@ -370,3 +370,8 @@ alertaVehiculo.addEventListener('change', actualizarAlertas);
         contenedorAlertas.innerHTML = `<p class="texto-vacio" style="color:#f87171;">⚠️ Error al conectar con la URL de Firebase. Revisa la variable DB_URL en app.js.</p>`;
     }
 })();
+
+// REGISTRAR SERVICE WORKER PARA INSTALACIÓN (PWA)
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+}
