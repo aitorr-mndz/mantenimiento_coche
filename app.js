@@ -9,7 +9,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 
 // =========================================================================
-// 2. SOLO LA URL DE TU REALTIME DATABASE (SIN CREAR APP WEB NI API KEY)
+// 2. SOLO LA URL DE TU REALTIME DATABASE
 // =========================================================================
 const proyecto = "mantenimientocoche-default-rtdb";
 const DB_URL = "https://" + proyecto + ".europe-west1.firebasedatabase.app";
@@ -166,7 +166,7 @@ document.getElementById('form-seguro').addEventListener('submit', async (e) => {
     }
 });
 
-// REGISTRAR MANTENIMIENTO
+// REGISTRAR MANTENIMIENTO (SOLO POR KILÓMETROS)
 document.getElementById('form-mantenimiento').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
@@ -176,7 +176,7 @@ document.getElementById('form-mantenimiento').addEventListener('submit', async (
         const fecha = document.getElementById('m-fecha').value;
         const km = Number(document.getElementById('m-km').value);
         const tipo = document.getElementById('m-tipo').value;
-        const intervaloKm = Number(document.getElementById('m-intervalo-km').value) || 15000;
+        const intervaloKm = Number(document.getElementById('m-intervalo-km').value) || 7500;
         const coste = parseFloat(document.getElementById('m-coste').value);
         const notas = document.getElementById('m-notas').value;
 
@@ -192,18 +192,14 @@ document.getElementById('form-mantenimiento').addEventListener('submit', async (
             notas
         });
 
-        // Actualizamos los km actuales si son mayores a los registrados
         const datosActualizar = {};
         if (km > (coche.kmActuales || 0)) {
             datosActualizar.kmActuales = km;
         }
 
-        // Si es aceite o revisión, actualizamos el próximo mantenimiento del coche
+        // Si es aceite o revisión, calcula solo los km del próximo mantenimiento
         if (tipo === "Aceite y filtros" || tipo === "Revisión general") {
-            const fechaProx = new Date(fecha + "T00:00:00");
-            fechaProx.setFullYear(fechaProx.getFullYear() + 1);
-            datosActualizar.proximoMantKm = km + intervaloKm;
-            datosActualizar.proximoMantFecha = fechaProx.toISOString().split('T').at(0);
+            datosActualizar.proximoMantKm = intervaloKm > km ? intervaloKm : km + intervaloKm;
         }
 
         if (Object.keys(datosActualizar).length > 0) {
@@ -211,7 +207,7 @@ document.getElementById('form-mantenimiento').addEventListener('submit', async (
         }
 
         e.target.reset();
-        document.getElementById('m-intervalo-km').value = 15000;
+        document.getElementById('m-intervalo-km').value = 7500;
         await cargarVehiculos();
         await cargarRegistros();
     } catch (error) {
@@ -307,7 +303,6 @@ function actualizarAlertas() {
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
 
-    // Toma el mayor valor entre el historial y los km actualizados manualmente
     const maxHistorial = registrosCoche.length > 0 ? Math.max(...registrosCoche.map(r => r.km || 0)) : 0;
     const kmActuales = Math.max(maxHistorial, coche?.kmActuales || 0);
 
@@ -328,26 +323,33 @@ function actualizarAlertas() {
             textoEstado = `¡Atención! Quedan ${diasRestantes} días`;
         }
 
-        return `<div class="alerta-card ${estado}"><div class="alerta-titulo">${icono} ${titulo}</div><div class="alerta-valor">${fechaVenc.toLocaleDateString('es-ES')}</div><div class="alerta-detalle">${textoEstado}${subtextoExtra ? ' · ' + subtextoExtra : ''}</div></div>`;
+        return `<div class="alerta-card ${estado}">
+                    <div class="alerta-titulo">${icono} ${titulo}</div>
+                    <div class="alerta-valor">${fechaVenc.toLocaleDateString('es-ES')}</div>
+                    <div class="alerta-detalle">${textoEstado}${subtextoExtra ? ' · ' + subtextoExtra : ''}</div>
+                </div>`;
     }
 
+    // TARJETA DE PRÓXIMO MANTENIMIENTO (SOLO POR KILÓMETROS, SIN FECHA)
     let htmlMant = '';
     if (!coche || !coche.proximoMantKm) {
         htmlMant = `<div class="alerta-card alerta-neutro"><div class="alerta-titulo">🔧 Próximo Mantenimiento</div><div class="alerta-valor">Sin configurar</div><div class="alerta-detalle">Registra un cambio de aceite</div></div>`;
     } else {
         const kmRestantes = coche.proximoMantKm - kmActuales;
-        const fechaVenc = new Date(coche.proximoMantFecha + "T00:00:00");
-        const diasRestantes = Math.ceil((fechaVenc - hoy) / (1000 * 60 * 60 * 24));
 
         let estado = "alerta-ok";
-        if (kmRestantes <= 0 || diasRestantes < 0) estado = "alerta-peligro";
-        else if (kmRestantes <= 1500 || diasRestantes <= 30) estado = "alerta-aviso";
+        if (kmRestantes <= 0) estado = "alerta-peligro";
+        else if (kmRestantes <= 1000) estado = "alerta-aviso";
 
         const textoKm = kmRestantes >= 0
-            ? `Quedan ${kmRestantes.toLocaleString('es-ES')} km (actual: ${kmActuales.toLocaleString('es-ES')} km)`
-            : `¡Pasado por ${Math.abs(kmRestantes).toLocaleString('es-ES')} km!`;
+            ? `Faltan ${kmRestantes.toLocaleString('es-ES')} km (actual: ${kmActuales.toLocaleString('es-ES')} km)`
+            : `¡Pasado por ${Math.abs(kmRestantes).toLocaleString('es-ES')} km! (actual: ${kmActuales.toLocaleString('es-ES')} km)`;
 
-        htmlMant = `<div class="alerta-card ${estado}"><div class="alerta-titulo">🔧 Próximo Mantenimiento</div><div class="alerta-valor">${coche.proximoMantKm.toLocaleString('es-ES')} km</div><div class="alerta-detalle">${textoKm} · o antes del ${fechaVenc.toLocaleDateString('es-ES')}</div></div>`;
+        htmlMant = `<div class="alerta-card ${estado}">
+                        <div class="alerta-titulo">🔧 Próximo Mantenimiento</div>
+                        <div class="alerta-valor">${coche.proximoMantKm.toLocaleString('es-ES')} km</div>
+                        <div class="alerta-detalle">${textoKm}</div>
+                    </div>`;
     }
 
     contenedorAlertas.innerHTML =
