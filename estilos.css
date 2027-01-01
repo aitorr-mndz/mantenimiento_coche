@@ -1,0 +1,486 @@
+/* VARIABLES DE DISEÑO PREMIUM (DARK GARAGE / GLASSMORPHISM) */
+:root {
+    --bg-deep: #090d16;
+    --bg-card: rgba(17, 24, 39, 0.72);
+    --bg-input: rgba(15, 23, 42, 0.85);
+    --primary: #3b82f6;
+    --primary-glow: rgba(59, 130, 246, 0.45);
+    --primary-hover: #2563eb;
+    --accent: #06b6d4;
+    --danger: #ef4444;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-highlight: rgba(59, 130, 246, 0.35);
+    --radius: 16px;
+}
+
+/* RESET Y BASE */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* FONDO TERXTURA FIBRA DE CARBONO */
+body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--text-main);
+    line-height: 1.5;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    min-height: 100vh;
+    background-color: #0b0f17;
+    background-image:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16) 0%, transparent 45%),
+        linear-gradient(27deg, #111622 5px, transparent 5px),
+        linear-gradient(207deg, #111622 5px, transparent 5px),
+        linear-gradient(27deg, #161d2c 5px, transparent 5px),
+        linear-gradient(207deg, #161d2c 5px, transparent 5px),
+        linear-gradient(90deg, #0d121c 10px, transparent 10px),
+        linear-gradient(#0d121c 25%, #0a0e16 25%, #0a0e16 50%, transparent 50%, transparent 75%, #121826 75%, #121826);
+    background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px;
+    background-position: 0 0, 0 0, 0 5px, 10px 0px, 0 10px, 10px 5px, 0 0, 0 0;
+    background-attachment: fixed;
+}
+
+
+/* CABECERA PRINCIPAL CON DEGRADADO Y BORDE LUMINOSO */
+/* CABECERA PRINCIPAL CON DEGRADADO Y BORDE LUMINOSO */
+h1 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 2rem;
+    padding: 1.35rem 1.75rem;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-highlight);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center; /* <-- Añade esta línea */
+    text-align: center;      /* <-- Por si en móvil ocupa dos líneas */
+    gap: 0.75rem;
+    background-clip: padding-box;
+}
+
+
+/* TÍTULOS DE SECCIÓN */
+h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #e2e8f0;
+    margin-bottom: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+h2::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    background: linear-gradient(to bottom, var(--primary), var(--accent));
+    border-radius: 4px;
+}
+
+/* TARJETAS EFECTO CRISTAL (GLASSMORPHISM) */
+.card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    margin-bottom: 1.75rem;
+    transition: border-color 0.25s ease;
+}
+
+.card:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* FORMULARIOS E INPUTS */
+form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+input, select {
+    width: 100%;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    background-color: var(--bg-input);
+    color-scheme: dark; /* Hace que el icono del calendario sea blanco */
+    transition: all 0.2s ease;
+}
+
+input::placeholder {
+    color: #64748b;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background-color: #0f172a;
+    box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+/* BOTONES CON BRILLO Y PROFUNDIDAD */
+button {
+    padding: 0.8rem 1.35rem;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.btn-sec {
+    background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.btn-sec:hover {
+    background: linear-gradient(135deg, #475569 0%, #334155 100%);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* CHIPS DE VEHÍCULOS GUARDADOS */
+.lista-coches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+    padding-top: 1.35rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.chip-coche {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    padding: 0.45rem 0.65rem 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.chip-coche strong {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #ffffff;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.chip-coche button {
+    background: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    box-shadow: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chip-coche button:hover {
+    background: var(--danger);
+    color: #ffffff;
+    transform: none;
+}
+
+/* CABECERA DEL HISTORIAL */
+.header-historial {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.header-historial h2 {
+    margin-bottom: 0;
+}
+
+.header-historial select {
+    width: auto;
+    min-width: 240px;
+    font-weight: 600;
+    border-color: var(--border-highlight);
+}
+
+/* TABLA DE MANTENIMIENTOS */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+}
+
+thead {
+    background-color: rgba(15, 23, 42, 0.7);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+th {
+    text-align: left;
+    padding: 0.9rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+}
+
+td {
+    padding: 0.95rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: #e2e8f0;
+}
+
+tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.07);
+}
+
+/* MATRÍCULA EN LA TABLA */
+td strong {
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    padding: 0.22rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+}
+
+/* BOTÓN BORRAR FILA */
+.btn-del {
+    background: rgba(239, 68, 68, 0.1);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    box-shadow: none;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+}
+
+.btn-del:hover {
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--danger);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* RESUMEN DE GASTO TOTAL */
+.total {
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.5rem;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.6) 0%, rgba(30, 58, 138, 0.35) 100%);
+    border: 1px solid var(--border-highlight);
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-align: right;
+    letter-spacing: -0.01em;
+}
+
+/* ADAPTACIÓN MÓVIL */
+@media (max-width: 640px) {
+    body {
+        padding: 1rem 0.75rem 3rem;
+    }
+    h1 {
+        font-size: 1.45rem;
+        padding: 1.1rem 1.25rem;
+    }
+    .card {
+        padding: 1.25rem;
+    }
+    .header-historial select {
+        width: 100%;
+    }
+}
+
+/* MENÚ DE NAVEGACIÓN POR PESTAÑAS */
+.menu-nav {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+    background: rgba(15, 23, 42, 0.65);
+    padding: 0.5rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+}
+
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    color: var(--text-muted);
+    box-shadow: none;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.05);
+    transform: none;
+    box-shadow: none;
+}
+
+.tab-btn.activo {
+    background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+}
+
+.seccion-oculto {
+    display: none;
+}
+
+/* ETIQUETAS SOBRE INPUTS DE FECHA/IMPORTE */
+.label-input {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+}
+
+form > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+/* PANEL DE PRÓXIMOS VENCIMIENTOS (ALERTAS) */
+.grid-alertas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.alerta-card {
+    padding: 1.15rem 1.25rem;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left-width: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: transform 0.2s ease;
+}
+
+.alerta-card:hover {
+    transform: translateY(-2px);
+}
+
+.alerta-titulo {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+}
+
+.alerta-valor {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.alerta-detalle {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.texto-vacio {
+    color: #94a3b8;
+    font-size: 0.92rem;
+    grid-column: 1 / -1;
+}
+
+/* COLORES DEL SEMÁFORO */
+.alerta-ok {
+    border-left-color: #10b981;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%);
+}
+.alerta-ok .alerta-detalle { color: #34d399; }
+
+.alerta-aviso {
+    border-left-color: #f59e0b;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(15, 23, 42, 0.8) 100%);
+}
+.alerta-aviso .alerta-detalle { color: #fbbf24; }
+
+.alerta-peligro {
+    border-left-color: #ef4444;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.18) 0%, rgba(15, 23, 42, 0.8) 100%);
+}
+.alerta-peligro .alerta-detalle { color: #f87171; }
+
+.alerta-neutro {
+    border-left-color: #64748b;
+}
+.alerta-neutro .alerta-detalle { color: #94a3b8; }
+
+@media (max-width: 640px) {
+    .menu-nav {
+        flex-wrap: wrap;
+    }
+    .tab-btn {
+        flex: 1 1 45%;
+    }
+}
