@@ -375,3 +375,48 @@ alertaVehiculo.addEventListener('change', actualizarAlertas);
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js');
 }
+
+// GENERAR ICONO PNG AUTOMÁTICO PARA DESBLOQUEAR LA INSTALACIÓN (PWA)
+(async function activarInstalacion() {
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.font = '260px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🚗', 256, 275);
+
+    const iconoPng = canvas.toDataURL('image/png');
+
+    const manifiesto = {
+        name: "Control de Mantenimiento Vehículos",
+        short_name: "Mis Coches",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#0b0f17",
+        theme_color: "#2563eb",
+        icons: [
+            { src: iconoPng, sizes: "192x192", type: "image/png" },
+            { src: iconoPng, sizes: "512x512", type: "image/png" }
+        ]
+    };
+
+    const blob = new Blob([JSON.stringify(manifiesto)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(blob);
+    let link = document.querySelector('link[rel="manifest"]');
+    if (!link) {
+        link = document.createElement('link');
+        link.rel = 'manifest';
+        document.head.appendChild(link);
+    }
+    link.href = manifestURL;
+})();
+
