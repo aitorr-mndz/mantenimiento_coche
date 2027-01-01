@@ -2,16 +2,7 @@
   "name": "Control de Mantenimiento Vehículos",
   "short_name": "Mis Coches",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#0b0f17",
-  "theme_color": "#2563eb",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%232563eb'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280'>🚗</text></svg>",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "theme_color": "#2563eb"
 }
