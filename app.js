@@ -12,7 +12,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 // 2. SOLO LA URL DE TU REALTIME DATABASE (SIN CREAR APP WEB NI API KEY)
 // =========================================================================
 const proyecto = "mantenimientocoche-default-rtdb";
-const DB_URL = "https://mantenimientocoche-default-rtdb.europe-west1.firebasedatabase.app";
+const DB_URL = "https://" + proyecto + ".europe-west1.firebasedatabase.app";
 // =========================================================================
 
 let vehiculosGuardados = new Array();
@@ -55,6 +55,28 @@ async function fbPatch(ruta, datos) {
 async function fbDelete(ruta) {
     const res = await fetch(`${DB_URL}/${ruta}.json`, { method: 'DELETE' });
     if (!res.ok) throw new Error("Error al borrar en Firebase");
+}
+
+// ACTUALIZAR KILÓMETROS ACTUALES DEL VEHÍCULO
+const btnActualizarKm = document.getElementById('btn-actualizar-km');
+if (btnActualizarKm) {
+    btnActualizarKm.addEventListener('click', async () => {
+        const matriculaSel = alertaVehiculo.value;
+        const coche = vehiculosGuardados.find(v => v.matricula === matriculaSel);
+        if (!coche) return alert("Selecciona un coche primero.");
+
+        const nuevosKm = Number(document.getElementById('input-km-actuales').value);
+        if (!nuevosKm || nuevosKm <= 0) return alert("Introduce un kilometraje válido.");
+
+        try {
+            await fbPatch(`vehiculos/${coche.id}`, { kmActuales: nuevosKm });
+            document.getElementById('input-km-actuales').value = '';
+            await cargarVehiculos();
+            actualizarAlertas();
+        } catch (error) {
+            alert("Error al actualizar kilómetros: " + error.message);
+        }
+    });
 }
 
 // AGREGAR COCHE
@@ -170,13 +192,22 @@ document.getElementById('form-mantenimiento').addEventListener('submit', async (
             notas
         });
 
+        // Actualizamos los km actuales si son mayores a los registrados
+        const datosActualizar = {};
+        if (km > (coche.kmActuales || 0)) {
+            datosActualizar.kmActuales = km;
+        }
+
+        // Si es aceite o revisión, actualizamos el próximo mantenimiento del coche
         if (tipo === "Aceite y filtros" || tipo === "Revisión general") {
             const fechaProx = new Date(fecha + "T00:00:00");
             fechaProx.setFullYear(fechaProx.getFullYear() + 1);
-            await fbPatch(`vehiculos/${coche.id}`, {
-                proximoMantKm: km + intervaloKm,
-                proximoMantFecha: fechaProx.toISOString().split('T').at(0)
-            });
+            datosActualizar.proximoMantKm = km + intervaloKm;
+            datosActualizar.proximoMantFecha = fechaProx.toISOString().split('T').at(0);
+        }
+
+        if (Object.keys(datosActualizar).length > 0) {
+            await fbPatch(`vehiculos/${coche.id}`, datosActualizar);
         }
 
         e.target.reset();
@@ -190,6 +221,7 @@ document.getElementById('form-mantenimiento').addEventListener('submit', async (
 
 // CARGAR VEHÍCULOS
 async function cargarVehiculos() {
+    const matriculaPrevia = alertaVehiculo.value;
     const datos = await fbGet("vehiculos");
     vehiculosGuardados = new Array();
     listaVehiculosEl.innerHTML = '';
@@ -228,6 +260,9 @@ async function cargarVehiculos() {
 
         if (vehiculosGuardados.length === 1) {
             selectsCoches.forEach(s => s.value = vehiculosGuardados.at(0).id);
+        }
+        if (matriculaPrevia && vehiculosGuardados.some(v => v.matricula === matriculaPrevia)) {
+            alertaVehiculo.value = matriculaPrevia;
         }
     } else {
         listaVehiculosEl.innerHTML = '<span style="color:#94a3b8; font-size:0.9rem;">Aún no has agregado ningún coche.</span>';
@@ -272,7 +307,9 @@ function actualizarAlertas() {
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
 
-    const kmActuales = registrosCoche.length > 0 ? Math.max(...registrosCoche.map(r => r.km || 0)) : 0;
+    // Toma el mayor valor entre el historial y los km actualizados manualmente
+    const maxHistorial = registrosCoche.length > 0 ? Math.max(...registrosCoche.map(r => r.km || 0)) : 0;
+    const kmActuales = Math.max(maxHistorial, coche?.kmActuales || 0);
 
     function crearTarjetaFecha(titulo, icono, fechaStr, subtextoExtra = "") {
         if (!fechaStr) {
@@ -307,7 +344,7 @@ function actualizarAlertas() {
         else if (kmRestantes <= 1500 || diasRestantes <= 30) estado = "alerta-aviso";
 
         const textoKm = kmRestantes >= 0
-            ? `Quedan ${kmRestantes.toLocaleString('es-ES')} km`
+            ? `Quedan ${kmRestantes.toLocaleString('es-ES')} km (actual: ${kmActuales.toLocaleString('es-ES')} km)`
             : `¡Pasado por ${Math.abs(kmRestantes).toLocaleString('es-ES')} km!`;
 
         htmlMant = `<div class="alerta-card ${estado}"><div class="alerta-titulo">🔧 Próximo Mantenimiento</div><div class="alerta-valor">${coche.proximoMantKm.toLocaleString('es-ES')} km</div><div class="alerta-detalle">${textoKm} · o antes del ${fechaVenc.toLocaleDateString('es-ES')}</div></div>`;
@@ -360,6 +397,11 @@ function renderizarTabla() {
 filtroVehiculo.addEventListener('change', renderizarTabla);
 alertaVehiculo.addEventListener('change', actualizarAlertas);
 
+// REGISTRAR SERVICE WORKER PARA INSTALACIÓN (PWA)
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
 // INICIALIZAR AL ABRIR
 (async () => {
     try {
@@ -370,53 +412,3 @@ alertaVehiculo.addEventListener('change', actualizarAlertas);
         contenedorAlertas.innerHTML = `<p class="texto-vacio" style="color:#f87171;">⚠️ Error al conectar con la URL de Firebase. Revisa la variable DB_URL en app.js.</p>`;
     }
 })();
-
-// REGISTRAR SERVICE WORKER PARA INSTALACIÓN (PWA)
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-}
-
-// GENERAR ICONO PNG AUTOMÁTICO PARA DESBLOQUEAR LA INSTALACIÓN (PWA)
-(async function activarInstalacion() {
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.font = '260px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🚗', 256, 275);
-
-    const iconoPng = canvas.toDataURL('image/png');
-
-    const manifiesto = {
-        name: "Control de Mantenimiento Vehículos",
-        short_name: "Mis Coches",
-        start_url: window.location.href,
-        display: "standalone",
-        background_color: "#0b0f17",
-        theme_color: "#2563eb",
-        icons: [
-            { src: iconoPng, sizes: "192x192", type: "image/png" },
-            { src: iconoPng, sizes: "512x512", type: "image/png" }
-        ]
-    };
-
-    const blob = new Blob([JSON.stringify(manifiesto)], { type: 'application/json' });
-    const manifestURL = URL.createObjectURL(blob);
-    let link = document.querySelector('link[rel="manifest"]');
-    if (!link) {
-        link = document.createElement('link');
-        link.rel = 'manifest';
-        document.head.appendChild(link);
-    }
-    link.href = manifestURL;
-})();
-
