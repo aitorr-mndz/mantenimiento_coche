@@ -17,10 +17,15 @@
     <div class="card panel-alertas">
         <div class="header-historial">
             <h2 style="margin-bottom: 0;">⏱️ Estado y Próximos Vencimientos</h2>
-            <select id="alerta-vehiculo">
-                <option value="">Selecciona un vehículo...</option>
-            </select>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <input type="number" id="input-km-actuales" placeholder="Km actuales..." style="width: 150px;">
+                <button type="button" id="btn-actualizar-km" class="btn-sec" style="padding: 0.65rem 1rem;">Actualizar Km</button>
+                <select id="alerta-vehiculo">
+                    <option value="">Selecciona un vehículo...</option>
+                </select>
+            </div>
         </div>
+
         <div class="grid-alertas" id="contenedor-alertas">
             <p class="texto-vacio">Añade un vehículo en el apartado "Mis Coches" para ver su estado.</p>
         </div>
