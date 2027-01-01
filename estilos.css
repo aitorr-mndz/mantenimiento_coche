@@ -489,9 +489,9 @@ form > div {
    OPTIMIZACIÓN EXCLUSIVA PARA DISPOSITIVOS MÓVILES
    ========================================================= */
 @media (max-width: 640px) {
-    body {
-        padding: 0.85rem 0.75rem 3rem;
-        background-attachment: scroll; /* Mejora fluidez al hacer scroll en móvil */
+     body {
+        padding: 0.85rem 0.75rem 5.5rem;
+        background-attachment: scroll;
     }
 
     /* Cabecera más compacta */
@@ -556,18 +556,45 @@ form > div {
     }
 
     /* Menú de 4 pestañas en cuadrícula 2x2 cómoda para el pulgar */
-    .menu-nav {
+.menu-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        margin: 0;
+        padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+        border-radius: 18px 18px 0 0;
+        background: rgba(11, 15, 23, 0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: none;
+        border-top: 1px solid rgba(59, 130, 246, 0.35);
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.75);
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
-        padding: 0.45rem;
-        margin-bottom: 1.25rem;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.35rem;
     }
 
     .tab-btn {
-        font-size: 0.85rem;
-        padding: 0.7rem 0.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        padding: 0.55rem 0.25rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        line-height: 1.15;
+        border-radius: 12px;
         text-align: center;
+    }
+
+    .tab-btn.activo {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(37, 99, 235, 0.45) 100%);
+        border: 1px solid rgba(59, 130, 246, 0.5);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
 
     /* Formularios en 1 columna y tamaño de letra 16px (evita zoom automático en iPhone) */
